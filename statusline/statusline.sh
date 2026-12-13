@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Neon status line: model | ctx % | 5h % | wk % | session name
+# Neon status line: model/effort | ctx % | 5h % | wk % | session name
 input=$(cat)
 
-IFS=$'\x1f' read -r model ctx five week name < <(jq -r '[
+IFS=$'\x1f' read -r model effort ctx five week name < <(jq -r '[
   .model.display_name // "?",
+  .effort.level // "",
   (.context_window.used_percentage // "" | tostring),
   (.rate_limits.five_hour.used_percentage // "" | tostring),
   (.rate_limits.seven_day.used_percentage // "" | tostring),
@@ -45,7 +46,12 @@ bar() {
 }
 
 sep=" ${dim}│${reset} "
+# Effort shorthand: low/medium/high -> L/M/H, xhigh -> XH, max -> MAX.
+case $effort in
+  low) eff=L ;; medium) eff=M ;; high) eff=H ;; xhigh) eff=XH ;; *) eff=${effort^^} ;;
+esac
 out="${bold}${pink}${model}${reset}"
+[[ -n $eff ]] && out+="${dim}/${reset}${pink}${eff}${reset}"
 out+="${sep}${cyan}ctx${reset} $(bar "$ctx") $(pct "$ctx")"
 out+="${sep}${cyan}5h${reset} $(pct "$five")"
 out+="${sep}${cyan}wk${reset} $(pct "$week")"

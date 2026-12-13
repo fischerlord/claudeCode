@@ -70,6 +70,7 @@ Check the platform before giving commands; I use both.
 - Never run elevated (admin) commands without asking.
 - Python: use `uv`, never `pip install` into system Python.
 - Ask before anything destructive or outside the current project.
+- WSL is available, you can mount the Linux partition under F:\
 
 ### Linux desktop
 - CachyOS (Arch-based), Hyprland desktop. Configs in `~/.config`.
@@ -83,3 +84,7 @@ Check the platform before giving commands; I use both.
 - Personal use only; I can do whatever I need on it.
 - Linux home server running Docker: Plex, the Arr stack, FileFlows, and other common home images.
 - I can SSH in to do anything and test things.
+
+## At work
+- Use a macOS machine
+- I work in IT so I have access to vast resources and a very diverse software set I maintain and work on.
