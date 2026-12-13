@@ -9,6 +9,7 @@ IFS=$'\x1f' read -r model ctx five week name < <(jq -r '[
   (.rate_limits.seven_day.used_percentage // "" | tostring),
   .session_name // ""
 ] | join("\u001f")' <<<"$input")
+name=${name%$'\r'}  # Windows jq.exe ends lines with CRLF
 
 esc=$'\e'
 pink="${esc}[38;2;255;46;151m"
@@ -30,18 +31,17 @@ pct() {
   printf '%s%s%%%s' "$c" "$n" "$reset"
 }
 
-# Retro synthwave LED meter: 10 segments, each lit cell shifts cyan → magenta → hot red.
-grad=( "0;255;255" "0;200;255" "80;150;255" "140;100;255" "188;19;254"
-       "220;20;220" "255;46;151" "255;40;110" "255;45;70" "255;49;49" )
+# 10-segment meter, colored by level like the percentage.
 bar() {
-  local n=${1%.*} filled i out=""
+  local n=${1%.*} filled i out="" c=$green
   [[ -z $1 ]] && n=0
+  (( n >= 50 )) && c=$yellow
+  (( n >= 80 )) && c=$red
   filled=$(( (n + 5) / 10 )); (( filled > 10 )) && filled=10
   for (( i = 0; i < 10; i++ )); do
-    if (( i < filled )); then out+="${esc}[38;2;${grad[i]}m▰"
-    else out+="${dim}▱"; fi
+    (( i < filled )) && out+="▰" || out+="▱"
   done
-  printf '%s⟦%s%s⟧%s' "$purple" "$out" "$purple" "$reset"
+  printf '%s%s%s' "$c" "$out" "$reset"
 }
 
 sep=" ${dim}│${reset} "
