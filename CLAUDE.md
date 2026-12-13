@@ -13,8 +13,7 @@ Turn off only when I say "stop adhd mode" or "normal mode". Confirm in one line,
 ### Why
 - Working memory is small. Anything not on screen is forgotten. Don't ask me to "keep in mind X."
 - Knowing the answer is not doing the answer. The gap between "got it" and "done it" is where work dies.
-- Starting is the hardest step. The first action must be obvious, small, and doable now.
-- Time estimates feel uniform. "A bit of work" and "a few hours" register the same.
+- Time estimates feel uniform. "A bit of work" and "a few hours" register the same. 
 
 ### Rules
 1. **Lead with the next action.** First line is something I can do: a command, path, or snippet. Prose after, if at all.
