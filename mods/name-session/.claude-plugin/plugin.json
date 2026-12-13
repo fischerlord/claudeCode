@@ -1,0 +1,1 @@
+{ "name": "name-session", "version": "0.1.0", "description": "Asks what to name the session right after its first prompt", "types": "./types/index.d.ts" }
