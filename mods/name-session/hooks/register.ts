@@ -2,8 +2,8 @@ import { atom, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
 import type { Asked } from '../types'
-
-const UNTITLED = 'claude-session-1'
+let dateTime = new Date().toDateString()
+const UNTITLED = dateTime
 
 // Set once the question has been asked this session (survives reloads).
 const asked = atom({ plugin: 'name-session', key: 'asked' } as const, false as Asked)
