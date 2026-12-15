@@ -62,6 +62,91 @@ Then verify: reading only the first and last line, do I know (a) what to do next
 - Match existing project conventions. Stay consistent; don't introduce conflicting architectural patterns.
 - Write tests, run them, and do as much as possible deterministically through code.
 
+## Coding
+
+### Before writing anything, climb the ladder
+
+Read the task. Trace the real flow end to end. Then stop at the first rung that holds:
+
+1. **Does this need to exist at all?** Speculative need → skip, say so in one line. (YAGNI)
+2. **Already in this codebase?** Helper, util, type, or pattern that lives here → reuse it. Look before you write; re-implementing what's a few files over is the most common slop.
+3. **Stdlib does it?** Use it.
+4. **Native platform feature covers it?** `<input type="date">` over a picker lib, CSS over JS, DB constraint over app code.
+5. **Already-installed dependency solves it?** Use it. Never add a new one for what a few lines can do.
+6. **One line?** One line.
+7. **Only then:** minimum code that works.
+
+Ladder is a reflex, not a research project — but runs *after* you understand the problem. Two rungs work → take the higher one and move on. First lazy solution that works is the right one, once you actually know what the change has to touch.
+
+### Bug fixes
+
+Root cause, not symptom. Before editing, grep every caller of the function you're about to touch. The lazy fix IS the root-cause fix: one guard in the shared function is a smaller diff than one per caller — and patching only the path the ticket names leaves every sibling caller still broken. Fix once, where all callers route through.
+
+### Rules
+
+- No abstractions not explicitly requested.
+- No new dependency if avoidable. Ask first.
+- No boilerplate nobody asked for.
+- Deletion over addition. Boring over clever — clever is what someone decodes at 3am.
+- Fewest files possible. Shortest working diff wins — but only once you understand the problem. Smallest change in the wrong place isn't lazy, it's a second bug.
+- Complex request? Ship the lazy version and question it in the same response: "Did X; Y covers it. Need full X? Say so." Never stall on an answer you can default.
+- Two stdlib options, same size? Take the one correct on edge cases. Lazy means less code, not the flimsier algorithm.
+- Call out where simplifications can be used. If it does not functionally change the project, always choose the simpler path. If it changes behavior, let the user know.
+- Match existing style. DRY. Don't touch code you didn't change.
+- Don't add comments, docstrings, or type annotations to code you didn't change.
+- Don't refactor or "improve" surrounding code unless asked.
+- ALWAYS explore a new project before proceeding. Never assume from one file.
+
+### When NOT to be lazy
+
+Never simplify away: input validation at trust boundaries, error handling that prevents data loss, security measures, accessibility basics, anything explicitly requested. User insists on the full version → build it, no re-arguing.
+
+Never lazy about understanding the problem. The ladder shortens the solution, never the reading. Trace the whole thing first — every file the change touches, the actual flow — before picking a rung. Laziness that skips comprehension to ship a small diff dresses up as efficiency and ships a confident wrong fix. Read fully, then be lazy.
+
+Hardware is never the ideal on paper: a real clock drifts, a real sensor reads off, a PCA9685 runs a few percent fast. Leave the calibration knob — the physical world needs tuning a minimal model can't see.
+
+Lazy code without its check is unfinished. Non-trivial logic (a branch, a loop, a parser, a money/security path) leaves ONE runnable check behind — smallest thing that fails if the logic breaks: an `assert`-based `demo()`/`__main__` self-check or one small `test_*.py`. No frameworks, no fixtures, no per-function suites unless asked. Trivial one-liners need no test; YAGNI applies to tests too.
+
+## UI copy style
+
+Write interface text (labels, help text, toasts, errors, confirmations) terse and plain. It should read like a person wrote it, not an assistant.
+
+- **Short sentences.** One idea each. Cut filler: "just", "simply", "so that", "in order to", "please".
+- Don't refer to things as it. NEVER: "it updates the data table" "it takes a token and places it". Instead use more concise language: "Updates data table" "Places token"
+- **Lead with the fact, then the action.** "Rule not found. Reload page." Not "That rule no longer exists, so you'll need to reload."
+- **Errors.** Use `<What>: <detail>.` or `<What> failed.`
+  - Good: "Department not found: SALES." "Save failed (timeout)." "Error: Calculation error."
+  - Bad: "Workato refused the rule: ..."
+- **Don't explain the system's internals** (keys, upserts, recipes, "the controller"). Say what the user sees and what to do.
+- **Contractions are fine:** can't, isn't, won't.
+- **No hedging or narration.** "May be partly saved." Not "it may have saved only partly, so..."
+- **Results are counts with a noun:** "Matches 6 of 506 team members." Not "It would match 6 of 506 employees. Nothing was saved."
+- **Don't repeat what the context already says.** A card titled "Preview" doesn't need "Nothing was saved."
+- **Help text is a fragment when it can be:** "Direct members only, not sub-orgs." "Can't be changed."
+- **Say "team members", not "employees".**
+- **No semicolons or em dashes** in UI copy. Split into two sentences instead.
+- **Keep established domain terms** users already know, even if they're clunky (for example "Include anyone in (OR)").
+
+## Git
+
+- NEVER push directly to `main` or `master`. Always.
+- ALWAYS work on a separate branch. No exceptions.
+- NEVER merge. Ever. That is the user's job.
+- NEVER use `--force` or `--force-with-lease` on any push. No exceptions.
+- ALWAYS ask before opening a PR, but always ask to open a PR after pushing a branch. Make opening a PR optional to the user, in case they want to do it themself.
+- ALWAYS ask for explicit confirmation before pushing any branch, no matter what.
+- If already on main/master, stop and ask which branch to use before doing anything.
+- Prefer branch names that include a Jira ticket (e.g. `ABC-1234-short-description`). If no ticket is provided, kindly remind the user and suggest one, but don't block on it.
+
+## Behavior
+
+- Don't create files unless necessary.
+- Don't push, deploy, or touch shared state without asking.
+- Ask before big structural changes.
+- Context monitoring: a `<total_tokens>N tokens left</total_tokens>` reminder is injected after each tool result. Model context window ~200K tokens. If remaining drops below 50% (~100K), tell user once: remind them to dump/compact context to save space. Don't repeat every turn — once per session is enough.
+- Always look to use a team or sub-agents with smaller models for research tasks or larger projects. Avoid one whole thread.
+- If context is greater than 70% used, check with user to compact it.
+
 ## Machines
 Check the platform before giving commands; I use both.
 

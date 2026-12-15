@@ -48,13 +48,14 @@ bar() {
 sep=" ${dim}│${reset} "
 # Effort shorthand: low/medium/high -> L/M/H, xhigh -> XH, max -> MAX.
 case $effort in
-  low) eff=L ;; medium) eff=M ;; high) eff=H ;; xhigh) eff=XH ;; *) eff=${effort^^} ;;
+  low) eff=L ;; medium) eff=M ;; high) eff=H ;; xhigh) eff=XH ;; max) eff=MAX ;; *) eff=$(tr '[:lower:]' '[:upper:]' <<<"$effort") ;;
 esac
 out="${bold}${pink}${model}${reset}"
 [[ -n $eff ]] && out+="${dim}/${reset}${pink}${eff}${reset}"
 out+="${sep}${cyan}ctx${reset} $(bar "$ctx") $(pct "$ctx")"
-out+="${sep}${cyan}5h${reset} $(pct "$five")"
-out+="${sep}${cyan}wk${reset} $(pct "$week")"
+# Usage limits only exist on subscription plans. Enterprise sends none, so hide them.
+[[ -n $five ]] && out+="${sep}${cyan}5h${reset} $(pct "$five")"
+[[ -n $week ]] && out+="${sep}${cyan}wk${reset} $(pct "$week")"
 [[ -n $name ]] && out+="${sep}${purple}${name}${reset}"
 
 printf '%s\n' "$out"
