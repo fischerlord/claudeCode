@@ -1,6 +1,6 @@
 # Claude Code
 
-My personal Claude Code setup: global instructions, a status line, and mods.
+My personal Claude Code setup: global instructions, a status line, mods, and skills.
 
 ## Contents
 
@@ -9,6 +9,7 @@ My personal Claude Code setup: global instructions, a status line, and mods.
 | `CLAUDE.md` | Global instructions (response style, ADHD mode, Windows/Linux machine notes). |
 | `statusline/statusline.sh` | Neon status line: model, context meter + %, 5-hour and weekly usage %, session name. |
 | `mods/name-session/` | Mod that asks what to name the session after the first prompt. |
+| `skills/fischer-design-systems/` | Skill with my design principles for any UI work. |
 
 ## Setup
 
@@ -31,3 +32,11 @@ Percentages turn yellow at 50% and red at 80%.
 On the first prompt of a session, asks for a name. Options are the first few words of the prompt or today's date. Esc skips it. Slash commands and already-named sessions are left alone.
 
 Load `mods/name-session/` as a Claude Code plugin. Tests: `mods/name-session/hooks/register.test.ts`.
+
+### fischer-design-systems skill
+Loads on its own for UI work, or type `/fischer-design-systems`.
+
+Link `skills/fischer-design-systems/` into `~/.claude/skills/`. On Windows:
+```powershell
+New-Item -ItemType Junction -Path "$HOME\.claude\skills\fischer-design-systems" -Target "F:\code\claudeCode\skills\fischer-design-systems"
+```
